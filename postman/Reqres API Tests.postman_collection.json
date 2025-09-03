@@ -1,0 +1,159 @@
+{
+	"info": {
+		"_postman_id": "3cfa5de5-0061-47f4-b383-b114247b089d",
+		"name": "Reqres API Tests",
+		"description": "Test GET and POST endpoints from Reqres API",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+		"_exporter_id": "14749930"
+	},
+	"item": [
+		{
+			"name": "GET All Users",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test(\"Status is 200\", () => pm.response.to.have.status(200));\r",
+							"\r",
+							"const json = pm.response.json();\r",
+							"\r",
+							"\r",
+							"pm.test(\"Each user has id, email, first_name, last_name, avatar\", () => {\r",
+							"  json.data.forEach(u => {\r",
+							"    pm.expect(u).to.have.property(\"id\").that.is.a(\"number\");\r",
+							"    pm.expect(u).to.have.property(\"email\").that.is.a(\"string\");\r",
+							"    pm.expect(u).to.have.property(\"first_name\").that.is.a(\"string\");\r",
+							"    pm.expect(u).to.have.property(\"last_name\").that.is.a(\"string\");\r",
+							"    pm.expect(u).to.have.property(\"avatar\").that.is.a(\"string\");\r",
+							"  });\r",
+							"});\r",
+							"\r",
+							"const emailRegex = /^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/;\r",
+							"pm.test(\"All emails have valid format\", () =>\r",
+							"  json.data.forEach(u => pm.expect(u.email).to.match(emailRegex)));\r",
+							"\r",
+							"pm.test(\"All avatars are https\", () =>\r",
+							"  json.data.forEach(u => pm.expect(u.avatar).to.match(/^https:\\/\\//)));\r",
+							""
+						],
+						"type": "text/javascript",
+						"packages": {}
+					}
+				},
+				{
+					"listen": "prerequest",
+					"script": {
+						"exec": [
+							""
+						],
+						"type": "text/javascript",
+						"packages": {}
+					}
+				}
+			],
+			"protocolProfileBehavior": {
+				"disableBodyPruning": true,
+				"protocolVersion": "auto",
+				"disableUrlEncoding": true
+			},
+			"request": {
+				"auth": {
+					"type": "noauth"
+				},
+				"method": "GET",
+				"header": [],
+				"body": {
+					"mode": "raw",
+					"raw": "",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "https://reqres.in/api/users?page=2",
+					"protocol": "https",
+					"host": [
+						"reqres",
+						"in"
+					],
+					"path": [
+						"api",
+						"users"
+					],
+					"query": [
+						{
+							"key": "page",
+							"value": "2"
+						}
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Register User",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test(\"Status code is 200\", function () {\r",
+							"    pm.response.to.have.status(200);\r",
+							"});\r",
+							"\r",
+							"const res = pm.response.json();\r",
+							"\r",
+							"// Validate 'id' exists and is a string\r",
+							"pm.test(\"Response contains 'id' as string\", function () {\r",
+							"    pm.expect(res).to.have.property(\"id\");\r",
+							"    pm.expect(res.id).to.be.a(\"string\");\r",
+							"    pm.expect(res.id).to.not.be.empty;\r",
+							"});\r",
+							"\r",
+							"// Validate 'token' exists and is a string\r",
+							"pm.test(\"Response contains 'token' as string\", function () {\r",
+							"    pm.expect(res).to.have.property(\"token\");\r",
+							"    pm.expect(res.token).to.be.a(\"string\");\r",
+							"    pm.expect(res.token).to.not.be.empty;\r",
+							"});\r",
+							"\r",
+							"// Validate there are no unexpected keys\r",
+							"pm.test(\"Response contains only 'id' and 'token'\", function () {\r",
+							"    const keys = Object.keys(res);\r",
+							"    pm.expect(keys).to.eql([\"id\", \"token\"]);\r",
+							"});\r",
+							""
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [],
+				"body": {
+					"mode": "raw",
+					"raw": "{\r\n    \"username\": \"EsraaAhmed\",\r\n    \"email\": \"esraa@mail.com\",\r\n    \"password\": \"P@ssw0rd\"\r\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "{{base_url}}/register",
+					"host": [
+						"{{base_url}}"
+					],
+					"path": [
+						"register"
+					]
+				}
+			},
+			"response": []
+		}
+	]
+}
